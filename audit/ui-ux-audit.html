@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dedeane Ubud – UI/UX Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #9f8660; --gold-dark: #85704f; --sand: #baad90; --cream: #f7f5f0; --ink: #181818;
+    --muted: #5d5a54; --line: #e4dfd4; --card: #ffffff;
+    --crit: #a4302a; --high: #c4622d; --med: #b48a1e; --low: #5f7d6a; --info: #5a6f86;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --cream: #141412; --ink: #f1ede5; --muted: #b5afa3; --line: #2d2b27; --card: #1c1b19;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 400 15px/1.6 "Outfit", system-ui, sans-serif; }
+  h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 400; line-height: 1.2; margin: 0; }
+  a { color: var(--gold); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  header.top { background: #181818; color: #fff; padding: 48px 0 40px; }
+  header.top .eyebrow { color: var(--sand); letter-spacing: .18em; text-transform: uppercase; font-size: 12px; }
+  header.top h1 { font-size: clamp(32px, 5vw, 52px); margin-top: 8px; }
+  header.top p { color: #cfc8bb; max-width: 760px; margin: 12px 0 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; font-size: 13px; color: #a9a294; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: -24px auto 0; position: relative; }
+  .stat { background: var(--card); border: 1px solid var(--line); padding: 16px 18px; }
+  .stat b { display: block; font: 400 34px/1 "Playfair Display", serif; }
+  .stat span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stat.crit b { color: var(--crit); } .stat.high b { color: var(--high); } .stat.med b { color: var(--med); } .stat.low b { color: var(--low); } .stat.ok b { color: var(--gold); }
+  section { padding: 40px 0 8px; }
+  section > .wrap > h2 { font-size: 30px; margin-bottom: 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; }
+  .filters button { font: 500 12px "Outfit", sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 9px 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .issue { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--sev); margin-bottom: 14px; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .issue.has-img { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .issue .body { padding: 18px 20px; }
+  .issue .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+  .issue h3 { font-size: 20px; }
+  .tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line); color: var(--muted); }
+  .sev { background: var(--sev); color: #fff; border-color: var(--sev); }
+  .crit { --sev: var(--crit); } .high { --sev: var(--high); } .med { --sev: var(--med); } .low { --sev: var(--low); } .info { --sev: var(--info); }
+  .issue p { margin: 6px 0; }
+  .issue .fix { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+  .issue .fix b { color: var(--gold); font-weight: 600; }
+  .issue figure { margin: 0; background: #111; display: flex; align-items: center; justify-content: center; }
+  .issue figure img { width: 100%; height: 100%; max-height: 380px; object-fit: contain; display: block; }
+  .issue figure.phone img { max-height: 420px; width: auto; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 500; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .gallery figure { margin: 0; background: var(--card); border: 1px solid var(--line); }
+  .gallery img { width: 100%; display: block; }
+  .gallery figcaption { padding: 8px 10px; font-size: 13px; color: var(--muted); }
+  .good li { margin: 4px 0; }
+  footer.end { margin-top: 40px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) {
+    .issue.has-img { grid-template-columns: minmax(0, 1fr); }
+    .issue figure img { max-height: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">UI / UX Audit</div>
+    <h1>Dedeane Ubud – Single-Page Redesign</h1>
+    <p>A full pass over layout, alignment, spacing, imagery, typography, accessibility and responsiveness of the Next.js rebuild, tested in Chrome via the Vercel Labs <em>agent-browser</em> CLI.</p>
+    <div class="meta">
+      <span>Build: Next.js 16 · localhost:3000</span>
+      <span>Viewports: 390×844 · 768×1024 · 1536×778 · 1920×1080</span>
+      <span>Date: 18 Oct 2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap stats">
+  <div class="stat high"><b>5</b><span>High</span></div>
+  <div class="stat med"><b>12</b><span>Medium</span></div>
+  <div class="stat low"><b>9</b><span>Low</span></div>
+  <div class="stat ok"><b>0</b><span>Console errors</span></div>
+  <div class="stat ok"><b>53 / 53</b><span>Images load</span></div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Fix status</h2>
+    <p class="lead">Round 1 fixes applied without changing the theme, layout, fonts or colours. Re-measured at 390, 768, 1536 and 1920 px: no overflow, 0 console errors, all images load.</p>
+    <div class="table-wrap"><table>
+      <tr><th>#</th><th>Finding</th><th>Status</th><th>What changed</th></tr>
+      <tr><td>1</td><td>Other brand in gallery</td><td>Fixed</td><td>“Bali Yoga School” photo removed; pool photo is now the large tile.</td></tr>
+      <tr><td>2</td><td>Low-res room photos</td><td>Partly</td><td>Viewer now opens on sharp 1024 px rooms; the four 600 px rooms moved last. Needs new photos from the owner.</td></tr>
+      <tr><td>3</td><td>Headings not aligned</td><td>Fixed</td><td>All text columns share one gutter: 20 / 40 / 56 / 156 px at 390 / 768 / 1536 / 1920.</td></tr>
+      <tr><td>4</td><td>Button contrast</td><td>Fixed</td><td>Gold buttons use the darker brand gold #85704F (4.74 : 1).</td></tr>
+      <tr><td>5</td><td>WhatsApp button covers text</td><td>Fixed</td><td>Hides while scrolling down, returns on scroll up; 48 px on phones.</td></tr>
+      <tr><td>6</td><td>Experience titles uneven</td><td>Fixed</td><td>Yoga / Spa / Relax titles share one baseline at every width.</td></tr>
+      <tr><td>7</td><td>Crowded experiences row</td><td>Fixed</td><td>Highlights darker and evenly spaced; one even row on phones.</td></tr>
+      <tr><td>8</td><td>Empty gold band</td><td>Kept</td><td>Kept as requested earlier (plain band to fit the section).</td></tr>
+      <tr><td>9</td><td>Long, off-brand gallery</td><td>Fixed</td><td>Blender / frying-pan shots removed; 3 rows on desktop, 2 photos hidden on phones.</td></tr>
+      <tr><td>10</td><td>Room viewer crop</td><td>Kept</td><td>Kept full-screen fit (requested earlier so the next section doesn’t show).</td></tr>
+      <tr><td>11</td><td>Rooms all look the same</td><td>Fixed</td><td>Each room shows its number, bed type and key feature; names unified.</td></tr>
+      <tr><td>12</td><td>Too many fonts</td><td>Partly</td><td>Dancing Script and Quattrocento Bold removed; visible fonts kept unchanged.</td></tr>
+      <tr><td>13</td><td>Moving reviews</td><td>Fixed</td><td>Pause / play button, tap-to-pause, keyboard focus pauses, fades on both edges.</td></tr>
+      <tr><td>14</td><td>Long mobile page</td><td>Fixed</td><td>Mobile height 8,813 → 8,015 px (shorter experience tiles, trimmed gallery, 2-column footer).</td></tr>
+      <tr><td>15</td><td>No CTA in hero</td><td>Fixed</td><td>“Book” button always visible in the phone header; scroll cue in the hero.</td></tr>
+      <tr><td>16</td><td>Section rhythm</td><td>Kept</td><td>Background order is part of the current design; unchanged.</td></tr>
+      <tr><td>17</td><td>CTA photo invisible</td><td>Fixed</td><td>Photo at 75% with a lighter overlay.</td></tr>
+      <tr><td>18</td><td>About dead space / clipped lotus</td><td>Fixed</td><td>Lotus fully inside the panel; wider intro line.</td></tr>
+      <tr><td>19</td><td>Heading sizes</td><td>Fixed</td><td>Gallery title now 48 px like the other sections.</td></tr>
+      <tr><td>20</td><td>Text under 12 px</td><td>Fixed</td><td>All labels ≥ 12 px and darker.</td></tr>
+      <tr><td>21</td><td>Small tap targets</td><td>Fixed</td><td>Every link and button on phones is now 40–48 px tall.</td></tr>
+      <tr><td>22</td><td>Hero script differs by device</td><td>Fixed</td><td>Headline is now artwork from the logo lettering – identical everywhere; real text kept for SEO and screen readers.</td></tr>
+      <tr><td>23</td><td>Logo weak over hero</td><td>Fixed</td><td>Soft shade behind the header; logo 48 px.</td></tr>
+      <tr><td>24</td><td>Retreat details</td><td>Partly</td><td>Explains booking (“Reserve on WhatsApp – we confirm your start date”). Real dates/price need the owner.</td></tr>
+      <tr><td>25</td><td>Hero photos upscaled</td><td>Open</td><td>Largest available originals are 1600 px; needs 2400 px files.</td></tr>
+      <tr><td>26</td><td>SEO details</td><td>Fixed</td><td>Canonical URL, descriptive gallery alts, 1200×630 JPG share image.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Findings</h2>
+    <p class="lead">Ranked by impact on how premium, clear and usable the page feels. Each finding lists the evidence and a suggested fix.</p>
+    <div class="filters" role="group" aria-label="Filter by severity">
+      <button type="button" data-f="all" aria-pressed="true">All (26)</button>
+      <button type="button" data-f="high" aria-pressed="false">High</button>
+      <button type="button" data-f="med" aria-pressed="false">Medium</button>
+      <button type="button" data-f="low" aria-pressed="false">Low</button>
+    </div>
+
+    <!-- HIGH -->
+    <article class="issue high has-img" data-sev="high">
+      <div class="body">
+        <div class="head"><span class="tag sev">High</span><span class="tag">Imagery</span><span class="tag">Gallery</span></div>
+        <h3>1. Gallery’s largest photo shows another brand name</h3>
+        <p>The 2×2 hero tile of the gallery (<code>gallery/DSC00025</code>) is a flower mandala spelling <b>“BALI YOGA SCHOOL”</b>. It is the biggest image in the section and reads as a different business, which undermines the Dedeane brand.</p>
+        <p class="fix"><b>Fix:</b> Replace with a property shot (pool, garden, temple, yoga hall) or crop out the lettering.</p>
+      </div>
+      <figure><img src="screenshots/gallery-brand-crop.jpg" alt="Gallery tile with Bali Yoga School lettering"></figure>
+    </article>
+
+    <article class="issue high has-img" data-sev="high">
+      <div class="body">
+        <div class="head"><span class="tag sev">High</span><span class="tag">Imagery</span><span class="tag">Rooms</span></div>
+        <h3>2. Rooms 1–4 photos are low resolution and look soft</h3>
+        <p>Deluxe Double, Deluxe Twin, Artisan King Suite and Poolside Room only exist at <b>600×400 px</b> (also on the live WordPress site). The room viewer shows them at <b>795×626 px</b> (1536 screen) and <b>901×928 px</b> (1920 screen) – up to 1.5× upscaled, visibly blurry. These are the first rooms a visitor sees.</p>
+        <p class="fix"><b>Fix:</b> Get original/high-res photos (≥1600 px wide) from the owner, or start the viewer on a sharp room (Rooms 8–20 are 1024 px+).</p>
+      </div>
+      <figure><img src="screenshots/room-blur-crop.jpg" alt="Upscaled room photo at 1920 wide"></figure>
+    </article>
+
+    <article class="issue high has-img" data-sev="high">
+      <div class="body">
+        <div class="head"><span class="tag sev">High</span><span class="tag">Alignment</span><span class="tag">Global</span></div>
+        <h3>3. Section headings don’t share one left edge</h3>
+        <p>Measured left offset of each section title:</p>
+        <div class="table-wrap"><table>
+          <tr><th>Section</th><th>1536 px</th><th>1920 px</th></tr>
+          <tr><td>Header logo / Experiences / Rooms grid</td><td>56</td><td>156</td></tr>
+          <tr><td>7-Night Yoga Retreat</td><td>80</td><td>80</td></tr>
+          <tr><td>Guests Say</td><td>48</td><td>48</td></tr>
+          <tr><td>A Glimpse Into Paradise</td><td>32</td><td>32</td></tr>
+        </table></div>
+        <p>Half-image sections (About, Retreat, Reviews, Gallery) use their own padding while the rest use the page gutter, so the left edge jumps 32 → 56 → 80 px while scrolling – very noticeable at 1920 (156 vs 32).</p>
+        <p class="fix"><b>Fix:</b> Use one gutter token for every text column (e.g. 56 px desktop / 20 px mobile) and align split-section text to it.</p>
+      </div>
+      <figure><img src="screenshots/retreat-desktop.jpg" alt="Retreat section with 80px text inset"></figure>
+    </article>
+
+    <article class="issue high" data-sev="high">
+      <div class="body">
+        <div class="head"><span class="tag sev">High</span><span class="tag">Accessibility</span><span class="tag">Buttons</span></div>
+        <h3>4. Gold buttons fail text-contrast (3.47 : 1)</h3>
+        <p>White 12 px text on <code>#9F8660</code> – “Book Now”, “Book a Session”, “Book This Room”, “Book Your Spot”, “Reserve Your Retreat” – measures <b>3.47 : 1</b>; WCAG AA needs 4.5 : 1 for text this size. These are the main conversion buttons.</p>
+        <p class="fix"><b>Fix:</b> Use the darker gold <code>#85704F</code> (4.74 : 1) as the button fill, or raise button text to 14 px semibold.</p>
+      </div>
+    </article>
+
+    <article class="issue high has-img" data-sev="high">
+      <div class="body">
+        <div class="head"><span class="tag sev">High</span><span class="tag">UX</span><span class="tag">Mobile</span></div>
+        <h3>5. Floating WhatsApp button covers content on phones</h3>
+        <p>The 56 px button sits over live text throughout the mobile page – e.g. “Pool and 26 rooms: Jati Superior &amp; Family Suites” in About, the last cell of the retreat inclusions, review cards and gallery tiles. It hides only over the gold band and footer.</p>
+        <p class="fix"><b>Fix:</b> Shrink to 48 px on mobile and hide while scrolling down / show on scroll up, or reserve a bottom safe area.</p>
+      </div>
+      <figure class="phone"><img src="screenshots/about-mobile.jpg" alt="WhatsApp button overlapping About list on mobile"></figure>
+    </article>
+
+    <!-- MEDIUM -->
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Alignment</span><span class="tag">Experiences</span></div>
+        <h3>6. Experience tile titles sit at different heights</h3>
+        <p>Titles are bottom-anchored, so “Relax” (1-line description) sits ~20 px lower than “Yoga” and “Spa” (2-line descriptions). The three titles form a broken line across the row.</p>
+        <p class="fix"><b>Fix:</b> Equalise description length, or give the caption block a fixed height so titles share a baseline.</p>
+      </div>
+      <figure><img src="screenshots/experiences-titles-crop.jpg" alt="Misaligned Yoga, Spa, Relax titles"></figure>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Congested</span><span class="tag">Experiences</span></div>
+        <h3>7. Experiences heading row is crowded</h3>
+        <p>Heading + divider + lotus + three highlights + button are squeezed into one 112 px strip. Highlights are 13 px grey uppercase and easy to miss; on mobile they wrap unevenly (“2 POOLS” alone on a second line).</p>
+        <p class="fix"><b>Fix:</b> Drop the divider or the button, or move the three highlights onto the photo tiles.</p>
+      </div>
+      <figure><img src="screenshots/experiences-row-crop.jpg" alt="Crowded experiences heading row"></figure>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Design</span><span class="tag">Gold band</span></div>
+        <h3>8. Empty gold band looks unfinished</h3>
+        <p>The 76 px plain gold strip between Experiences and Rooms carries no content. Directly under three photo tiles it reads as a missing element rather than a deliberate divider, and it is the only full-saturation gold block on the page.</p>
+        <p class="fix"><b>Fix:</b> Remove it, slim it to a 4–8 px rule, or put useful content in it (rating, “26 rooms · 2 pools · daily yoga”).</p>
+      </div>
+      <figure><img src="screenshots/experiences-desktop.jpg" alt="Gold band below experience tiles"></figure>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Imagery</span><span class="tag">Gallery</span></div>
+        <h3>9. Gallery is long and includes off-brand shots</h3>
+        <p>The gallery is <b>1,167 px</b> tall at 1536 and <b>1,459 px</b> at 1920. It includes a blender close-up, a frying pan and crowded event/classroom photos – fine for a yoga school, weak for a boutique hotel, and none show the pool, gardens or temple.</p>
+        <p class="fix"><b>Fix:</b> Curate 6–8 property and wellness photos and limit the grid to 3 rows on desktop.</p>
+      </div>
+      <figure><img src="screenshots/gallery-desktop.jpg" alt="Gallery section"></figure>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Layout</span><span class="tag">Rooms</span></div>
+        <h3>10. Room viewer crops badly on big and short screens</h3>
+        <p>The section is locked to the viewport height. At 1920×1080 the main photo becomes a near-square <b>901×928</b> crop of a landscape photo; at 1280×720 thumbnails shrink to <b>114×58 px</b>. At 1920 it’s also boxed in with 156 px margins while neighbouring sections run edge to edge.</p>
+        <p class="fix"><b>Fix:</b> Cap the photo to a 4:3 / 3:2 ratio and let the section height follow it (min/max height instead of exactly 100vh).</p>
+      </div>
+      <figure><img src="screenshots/rooms-1920.jpg" alt="Rooms section at 1920"></figure>
+    </article>
+
+    <article class="issue med" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Content</span><span class="tag">Rooms</span></div>
+        <h3>11. Room details give no reason to choose a room</h3>
+        <p>All 16 rooms show the same four amenities (A/C, Private Bath, Garden, Wi-Fi). There’s no price, bed type, size or occupancy, and naming is inconsistent (“Deluxe Double with Terrace” vs “Room 13 · Double with Patterned Wall”).</p>
+        <p class="fix"><b>Fix:</b> Add 2–3 real differentiators per room (bed, view, guests) and unify the naming pattern.</p>
+      </div>
+    </article>
+
+    <article class="issue med" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Typography</span><span class="tag">Global</span></div>
+        <h3>12. Too many typefaces</h3>
+        <p>The page loads <b>seven</b> families: Libre Caslon Display, Playfair Display, Outfit, Gilda Display, Quattrocento, Dancing Script and Segoe Script. Quattrocento is used for one line in the footer CTA. The mix makes headings feel inconsistent and adds font downloads.</p>
+        <p class="fix"><b>Fix:</b> Keep Playfair (headings), Outfit (body), the logo script (hero only) and one accent at most.</p>
+      </div>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">UX</span><span class="tag">Reviews</span></div>
+        <h3>13. Moving reviews are hard to read</h3>
+        <p>Reviews scroll continuously and only pause on mouse hover – touch and keyboard users can’t stop them. On mobile a half-cut card is always visible at the left edge, which looks broken.</p>
+        <p class="fix"><b>Fix:</b> Use a static 3-card row (desktop) and swipeable cards (mobile), or add a pause control.</p>
+      </div>
+      <figure class="phone"><img src="screenshots/reviews-mobile.jpg" alt="Reviews marquee on mobile"></figure>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Spacing</span><span class="tag">Mobile</span></div>
+        <h3>14. Mobile page is very long</h3>
+        <p>Total mobile height is about <b>8,800 px</b>. Experiences alone is <b>1,483 px</b> (three stacked 48vh photos), Retreat 1,174 px, Gallery 1,373 px, Footer 1,286 px.</p>
+        <p class="fix"><b>Fix:</b> Show experiences as a 3-up swipe row or shorter tiles (~280 px) and trim the gallery to 6 images on mobile.</p>
+      </div>
+      <figure class="phone"><img src="screenshots/full-mobile.jpg" alt="Full mobile page"></figure>
+    </article>
+
+    <article class="issue med" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Conversion</span><span class="tag">Hero</span></div>
+        <h3>15. Hero has no call to action</h3>
+        <p>After removing the hero buttons, the first screen only offers the small header “Book Now”. On mobile that button sits in the hamburger menu, so the first screen has no visible booking action.</p>
+        <p class="fix"><b>Fix:</b> Keep the hero clean but add one subtle “Book your stay” text link or scroll cue under the Balinese script.</p>
+      </div>
+    </article>
+
+    <article class="issue med" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Design</span><span class="tag">Global</span></div>
+        <h3>16. Uneven section rhythm</h3>
+        <p>Background order: photo → cream → white → gold → cream → white → black panel (reviews) → cream → black footer. Some sections are full-bleed and others boxed, and the reviews panel uses the footer’s black, so the page has no steady pattern.</p>
+        <p class="fix"><b>Fix:</b> Alternate cream / white only, keep black for the closing CTA + footer, and make all sections either full-bleed or boxed.</p>
+      </div>
+    </article>
+
+    <article class="issue med has-img" data-sev="med">
+      <div class="body">
+        <div class="head"><span class="tag sev">Medium</span><span class="tag">Imagery</span><span class="tag">Footer</span></div>
+        <h3>17. Footer CTA background photo is barely visible</h3>
+        <p>The blessing photo behind “The Healing Has Begun…” is at 55% opacity under a heavy gradient – it reads as a muddy dark block, so the image adds weight without adding atmosphere.</p>
+        <p class="fix"><b>Fix:</b> Lighten the overlay at the top (~40%) so the photo shows, or drop the image.</p>
+      </div>
+      <figure><img src="screenshots/contact-desktop.jpg" alt="Footer CTA"></figure>
+    </article>
+
+    <!-- LOW -->
+    <article class="issue low has-img" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Spacing</span><span class="tag">About</span></div>
+        <h3>18. About text column leaves dead space and clips the lotus</h3>
+        <p>At 1536 the title wraps to two lines while ~200 px of empty cream sits to the right of the stats; the lotus ornament is cut off at the top edge under the header.</p>
+        <p class="fix"><b>Fix:</b> Widen the text column (max-width ~560 px) and move the lotus fully inside the panel.</p>
+      </div>
+      <figure><img src="screenshots/about-desktop.jpg" alt="About section"></figure>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Typography</span></div>
+        <h3>19. Inconsistent heading sizes</h3>
+        <p>Section titles are 48 px, except “A Glimpse Into Paradise” (36 px) and the CTA (72 px). The gallery title also sits inside a small tile, so it reads as a caption.</p>
+        <p class="fix"><b>Fix:</b> One H2 size (44–48 px) for all sections; the CTA can stay larger on purpose.</p>
+      </div>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Accessibility</span></div>
+        <h3>20. Text below 12 px</h3>
+        <p>Stat labels (“Rooms”, “Google Rating”, “Pools”) and room amenity labels are 11 px uppercase light grey – hard to read on phones.</p>
+        <p class="fix"><b>Fix:</b> Minimum 12 px; darken to ink/70.</p>
+      </div>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Accessibility</span><span class="tag">Mobile</span></div>
+        <h3>21. Small tap targets</h3>
+        <p>Footer links are 21 px tall, header links 28 px, and the “@dedeane.ubud” link 16 px – below the 44 px touch guideline.</p>
+        <p class="fix"><b>Fix:</b> Add vertical padding so each link’s hit area is ≥ 44 px.</p>
+      </div>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Typography</span><span class="tag">Hero</span></div>
+        <h3>22. Hero script looks different per device</h3>
+        <p>The headline uses Segoe Script (Windows only). Mac, iPhone and Android visitors see the Dancing Script fallback, so the hero changes character by platform.</p>
+        <p class="fix"><b>Fix:</b> License a webfont of the logo script, or render the headline as an SVG traced from the logo.</p>
+      </div>
+    </article>
+
+    <article class="issue low has-img" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Branding</span><span class="tag">Header</span></div>
+        <h3>23. Thin white logo is weak over bright hero photos</h3>
+        <p>At 44 px tall the thin-line logo blends into bright areas of the hero photos (sky, white walls) before the header turns solid.</p>
+        <p class="fix"><b>Fix:</b> Add a soft top gradient behind the header or enlarge the logo to ~52 px.</p>
+      </div>
+      <figure><img src="screenshots/top-desktop.jpg" alt="Hero section"></figure>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Content</span><span class="tag">Retreat</span></div>
+        <h3>24. Retreat offer lacks dates and trust details</h3>
+        <p>“$799 / 7-day package · starts every 2 weeks” has no upcoming dates or availability, and booking only opens WhatsApp. Price and schedule should be confirmed as current.</p>
+        <p class="fix"><b>Fix:</b> Show the next 2–3 start dates and what “Book Your Spot” does (“Reserve via WhatsApp”).</p>
+      </div>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">Imagery</span></div>
+        <h3>25. Hero photos upscaled on large screens</h3>
+        <p>Hero sources are 1600 px wide but shown at 1920–2027 px on 1920 screens (slight softness).</p>
+        <p class="fix"><b>Fix:</b> Use 2400 px originals for the three hero slides.</p>
+      </div>
+    </article>
+
+    <article class="issue low" data-sev="low">
+      <div class="body">
+        <div class="head"><span class="tag sev">Low</span><span class="tag">SEO</span></div>
+        <h3>26. SEO details</h3>
+        <p>No canonical URL; all nine gallery images share the alt text “Moments at Dedeane Ubud”; the Open Graph image is WebP (some apps prefer JPG).</p>
+        <p class="fix"><b>Fix:</b> Add <code>alternates.canonical</code>, write descriptive alts, and supply a 1200×630 JPG share image.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What already works</h2>
+    <ul class="good">
+      <li>No horizontal scrolling at 390, 768, 1536 or 1920 px.</li>
+      <li>No console errors; all 53 images load.</li>
+      <li>One <code>&lt;h1&gt;</code>, sensible heading order, page title and meta description present, <code>lang="en"</code>.</li>
+      <li>Every menu link lands exactly below the fixed header; active section is highlighted.</li>
+      <li>Reduced-motion users get no animations.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Storage &amp; Vercel optimisation (done)</h2>
+    <p class="lead">Changes applied so the deployment stays small and image processing stays cheap.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Item</th><th>Before</th><th>After</th></tr>
+      <tr><td>Site images (<code>public/images</code>)</td><td>5.38 MB · 37 JPG/PNG</td><td><b>2.81 MB</b> · 36 WebP</td></tr>
+      <tr><td>Unused / duplicate files</td><td>brand/icon.png, empty reviews/ folder</td><td>Removed</td></tr>
+      <tr><td>Image widths generated by Next.js</td><td>8 device + 8 icon sizes, any quality</td><td>6 + 4 sizes, quality 75 only, WebP only</td></tr>
+      <tr><td>Optimised image cache</td><td>Default (4 h)</td><td>1 year</td></tr>
+      <tr><td>Files uploaded to Vercel</td><td>—</td><td><code>.vercelignore</code> excludes <code>audit/</code> and Markdown docs</td></tr>
+      <tr><td>Total deployable source (excl. node_modules)</td><td>≈ 5.8 MB</td><td><b>≈ 3.2 MB</b></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="lead">Each section at desktop (1536×778) and mobile (390×844).</p>
+    <div class="gallery">
+      <figure><img loading="lazy" src="screenshots/top-desktop.jpg" alt=""><figcaption>Hero – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/about-desktop.jpg" alt=""><figcaption>About – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/experiences-desktop.jpg" alt=""><figcaption>Experiences – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/rooms-desktop.jpg" alt=""><figcaption>Rooms – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/retreat-desktop.jpg" alt=""><figcaption>Retreat – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/reviews-desktop.jpg" alt=""><figcaption>Reviews – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/gallery-desktop.jpg" alt=""><figcaption>Gallery – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/contact-desktop.jpg" alt=""><figcaption>CTA &amp; footer – desktop</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/top-mobile.jpg" alt=""><figcaption>Hero – mobile</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/experiences-mobile.jpg" alt=""><figcaption>Experiences – mobile</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/rooms-mobile.jpg" alt=""><figcaption>Rooms – mobile</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/retreat-list-mobile.jpg" alt=""><figcaption>Retreat – mobile</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/gallery-mobile.jpg" alt=""><figcaption>Gallery – mobile</figcaption></figure>
+      <figure><img loading="lazy" src="screenshots/contact-mobile.jpg" alt=""><figcaption>CTA &amp; footer – mobile</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer class="end">
+  <div class="wrap">Generated from automated measurements (element positions, contrast ratios, image sizes, tap targets) plus visual review of screenshots. Open this file from the <code>audit/</code> folder so the screenshots load.</div>
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.filters button');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.f;
+    document.querySelectorAll('.issue').forEach(i => { i.hidden = f !== 'all' && i.dataset.sev !== f; });
+  }));
+</script>
+</body>
+</html>

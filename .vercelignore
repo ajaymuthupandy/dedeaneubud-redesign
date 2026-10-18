@@ -1,0 +1,5 @@
+# Not needed in the deployment
+audit/
+README.md
+AGENTS.md
+*.md
